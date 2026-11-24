@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 import sklearn
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from safety_pipeline import RAW_COLUMNS
@@ -105,6 +106,12 @@ def predict_rows(b: dict, df: pd.DataFrame) -> list[Prediction]:
                               percentile_among_npas=round(pct, 1), out_of_range_features=oor,
                               model_sha256=b["meta"]["artifact_sha256"][:12]))
     return out
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    """The bare service URL opens the interactive docs instead of a 404."""
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health", tags=["service"])

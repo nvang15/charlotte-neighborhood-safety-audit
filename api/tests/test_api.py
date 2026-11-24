@@ -26,6 +26,11 @@ def test_health_and_info(client):
     assert info["custom_transformer"].endswith("CrimeFeatureBuilder")
 
 
+def test_root_redirects_to_docs(client):
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/docs"
+
+
 def test_valid_predict(client):
     r = client.post("/predict", json=VALID)
     assert r.status_code == 200
