@@ -1,0 +1,4 @@
+{
+ "selected": "M2 Poisson GLM (violent)",
+ "rule": "lowest mean CV Poisson deviance among M1-M3 (same as D3)"
+}

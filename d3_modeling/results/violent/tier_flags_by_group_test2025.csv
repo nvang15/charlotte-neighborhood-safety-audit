@@ -1,0 +1,55 @@
+model,group,level,flag_rate
+actual,pop_tercile,small,0.19078947368421054
+actual,pop_tercile,mid,0.06
+actual,pop_tercile,large,0.046357615894039736
+actual,income_tercile,low,0.24489795918367346
+actual,income_tercile,mid,0.034013605442176874
+actual,income_tercile,high,0.0
+actual,jobs_tercile,residential,0.046357615894039736
+actual,jobs_tercile,mixed,0.09933774834437085
+actual,jobs_tercile,job-heavy,0.152317880794702
+B0 Naive raw count,pop_tercile,small,0.02631578947368421
+B0 Naive raw count,pop_tercile,mid,0.06
+B0 Naive raw count,pop_tercile,large,0.2119205298013245
+B0 Naive raw count,income_tercile,low,0.17006802721088435
+B0 Naive raw count,income_tercile,mid,0.10204081632653061
+B0 Naive raw count,income_tercile,high,0.034013605442176874
+B0 Naive raw count,jobs_tercile,residential,0.013245033112582781
+B0 Naive raw count,jobs_tercile,mixed,0.08609271523178808
+B0 Naive raw count,jobs_tercile,job-heavy,0.1986754966887417
+A1 AreaVibes-style recipe,pop_tercile,small,0.18421052631578946
+A1 AreaVibes-style recipe,pop_tercile,mid,0.04666666666666667
+A1 AreaVibes-style recipe,pop_tercile,large,0.06622516556291391
+A1 AreaVibes-style recipe,income_tercile,low,0.23809523809523808
+A1 AreaVibes-style recipe,income_tercile,mid,0.047619047619047616
+A1 AreaVibes-style recipe,income_tercile,high,0.0
+A1 AreaVibes-style recipe,jobs_tercile,residential,0.046357615894039736
+A1 AreaVibes-style recipe,jobs_tercile,mixed,0.0728476821192053
+A1 AreaVibes-style recipe,jobs_tercile,job-heavy,0.17880794701986755
+M1 Empirical-Bayes violent rate,pop_tercile,small,0.17763157894736842
+M1 Empirical-Bayes violent rate,pop_tercile,mid,0.06
+M1 Empirical-Bayes violent rate,pop_tercile,large,0.059602649006622516
+M1 Empirical-Bayes violent rate,income_tercile,low,0.2653061224489796
+M1 Empirical-Bayes violent rate,income_tercile,mid,0.02040816326530612
+M1 Empirical-Bayes violent rate,income_tercile,high,0.0
+M1 Empirical-Bayes violent rate,jobs_tercile,residential,0.046357615894039736
+M1 Empirical-Bayes violent rate,jobs_tercile,mixed,0.09271523178807947
+M1 Empirical-Bayes violent rate,jobs_tercile,job-heavy,0.15894039735099338
+M2 Poisson GLM (violent),pop_tercile,small,0.19078947368421054
+M2 Poisson GLM (violent),pop_tercile,mid,0.04666666666666667
+M2 Poisson GLM (violent),pop_tercile,large,0.059602649006622516
+M2 Poisson GLM (violent),income_tercile,low,0.2653061224489796
+M2 Poisson GLM (violent),income_tercile,mid,0.02040816326530612
+M2 Poisson GLM (violent),income_tercile,high,0.0
+M2 Poisson GLM (violent),jobs_tercile,residential,0.046357615894039736
+M2 Poisson GLM (violent),jobs_tercile,mixed,0.08609271523178808
+M2 Poisson GLM (violent),jobs_tercile,job-heavy,0.16556291390728478
+M3 Gradient boosting (violent),pop_tercile,small,0.19078947368421054
+M3 Gradient boosting (violent),pop_tercile,mid,0.05333333333333334
+M3 Gradient boosting (violent),pop_tercile,large,0.052980132450331126
+M3 Gradient boosting (violent),income_tercile,low,0.2653061224489796
+M3 Gradient boosting (violent),income_tercile,mid,0.02040816326530612
+M3 Gradient boosting (violent),income_tercile,high,0.0
+M3 Gradient boosting (violent),jobs_tercile,residential,0.046357615894039736
+M3 Gradient boosting (violent),jobs_tercile,mixed,0.08609271523178808
+M3 Gradient boosting (violent),jobs_tercile,job-heavy,0.16556291390728478

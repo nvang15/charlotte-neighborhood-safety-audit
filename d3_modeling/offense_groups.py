@@ -15,6 +15,15 @@ VIOLENT_PATTERNS = [r"assault", r"homicide", r"murder", r"rape", r"sex", r"kidna
                     r"fondling", r"sodomy", r"incest", r"trafficking", r"peeping", r"indecent exposure", r"affray"]
 
 
+# Serious violent crime (FBI UCR "violent crime" definition): murder, forcible rape, robbery, aggravated assault.
+# Justifiable homicide, negligent manslaughter and statutory rape are not part of that definition.
+SERIOUS_VIOLENT_PATTERNS = [r"^murder", r"forcible rape", r"^rape", r"robbery", r"aggravated assault"]
+
+
+def is_serious_violent(desc):
+    return _match(desc, SERIOUS_VIOLENT_PATTERNS)
+
+
 def _match(desc, pats):
     d = (desc or "").lower()
     return any(re.search(p, d) for p in pats)

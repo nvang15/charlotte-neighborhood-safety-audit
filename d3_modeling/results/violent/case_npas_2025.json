@@ -1,0 +1,38 @@
+{
+ "ranks_2025": {
+  "B0 Naive raw count": {
+   "sugar_creek_west_138": 39,
+   "myers_park_392": 112
+  },
+  "A1 AreaVibes-style recipe": {
+   "sugar_creek_west_138": 5,
+   "myers_park_392": 321
+  },
+  "M1 Empirical-Bayes violent rate": {
+   "sugar_creek_west_138": 2,
+   "myers_park_392": 359
+  },
+  "M2 Poisson GLM (violent)": {
+   "sugar_creek_west_138": 2,
+   "myers_park_392": 349
+  },
+  "M3 Gradient boosting (violent)": {
+   "sugar_creek_west_138": 2,
+   "myers_park_392": 305
+  },
+  "actual": {
+   "sugar_creek_west_138": 2,
+   "myers_park_392": 325
+  }
+ },
+ "rates_per_1000": {
+  "predicted_M2 Poisson GLM (violent)": {
+   "sugar_creek_west_138": 50.41,
+   "myers_park_392": 0.48
+  },
+  "actual_2025": {
+   "sugar_creek_west_138": 52.63,
+   "myers_park_392": 0.31
+  }
+ }
+}

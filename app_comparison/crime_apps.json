@@ -1,0 +1,90 @@
+{
+  "as_of": "2026-11-30",
+  "note": "Public descriptions only; formulas are proprietary. 'not stated' means the company's public pages do not say. See crime_app_comparison.md for sources.",
+  "levers": ["denominator", "offenses", "geography", "peer_group", "fills_gaps_with_model"],
+  "scoring_apps": [
+    {
+      "name": "NeighborhoodScout",
+      "output": "0-100 crime index (100 = safest)",
+      "denominator": "per 1,000 residents",
+      "offenses": "all crimes; no severity weights stated",
+      "geography": "census tract and city",
+      "peer_group": "national percentile",
+      "fills_gaps_with_model": true,
+      "validation_claim": "'upwards of 90% accuracy', no method given",
+      "disclaimer": "not for judging police effectiveness",
+      "closest_our_recipe": "per resident, all offenses, ranked among all areas",
+      "verified_from": "company help pages"
+    },
+    {
+      "name": "CrimeGrade",
+      "output": "letter grade A+ to F",
+      "denominator": "per 1,000 residents",
+      "offenses": "overall / violent / property / other, weighted by severity and cost of crime",
+      "geography": "city, zip, neighborhood (each graded against its own level)",
+      "peer_group": "percentile within geography level",
+      "fills_gaps_with_model": true,
+      "validation_claim": "'up to 99%' match in its own testing, not independently checked",
+      "disclaimer": "not found",
+      "closest_our_recipe": "per resident, severity-weighted offenses, percentile",
+      "verified_from": "search excerpts of company pages (page blocked our fetch)"
+    },
+    {
+      "name": "AreaVibes",
+      "output": "0-100 crime score feeding a livability score, letter grade",
+      "denominator": "per 100,000 residents",
+      "offenses": "violent 65%, property 35%",
+      "geography": "city",
+      "peer_group": "national average",
+      "fills_gaps_with_model": null,
+      "validation_claim": "none",
+      "disclaimer": "none",
+      "closest_our_recipe": "per resident, violent-heavy weighting, national comparison",
+      "verified_from": "company methodology page"
+    },
+    {
+      "name": "Niche",
+      "output": "letter grade",
+      "denominator": "not stated",
+      "offenses": "FBI crime data + CDC health data + resident surveys",
+      "geography": "town and neighborhood",
+      "peer_group": "not stated",
+      "fills_gaps_with_model": null,
+      "validation_claim": "none found",
+      "disclaimer": "not found",
+      "closest_our_recipe": "unclear",
+      "verified_from": "news coverage (methodology page blocked our fetch)"
+    },
+    {
+      "name": "SafeWise",
+      "output": "city rank within state and nationally",
+      "denominator": "per 1,000 residents",
+      "offenses": "violent and property weighted equally after within-state scaling; arson excluded",
+      "geography": "city (above state median population)",
+      "peer_group": "cities in the same state",
+      "fills_gaps_with_model": false,
+      "validation_claim": "none",
+      "disclaimer": "detailed: FBI data 'one-dimensional'; commuter and student populations skew rates",
+      "closest_our_recipe": "per resident, all reported offenses, local peer group",
+      "verified_from": "company methodology page"
+    }
+  ],
+  "feed_apps": [
+    {"name": "Citizen", "source": "police/fire/EMS radio, AI transcription plus staff review; social media; user reports", "implicit_recipe": "raw count (naive B0)", "known_issue": "built from dispatch traffic before outcomes are known; false alarms not reliably corrected"},
+    {"name": "SpotCrime", "source": "police records and dispatch data (~90%), local news", "implicit_recipe": "raw count (naive B0)", "known_issue": "pin density tracks report volume, not residents"},
+    {"name": "Ring Neighbors / Nextdoor", "source": "resident posts and doorbell video", "implicit_recipe": "raw count of 'suspicious' posts", "known_issue": "over 30% of posts sent to LAPD weren't about crime (The Markup); racial gatekeeping (Calacci et al. 2022)"},
+    {"name": "LexisNexis Community Crime Map", "source": "feeds from participating police agencies", "implicit_recipe": "raw count (naive B0)", "known_issue": "same counting problem; CMPD participation not confirmed"}
+  ],
+  "opted_out": [
+    {"name": "Realtor.com", "year": 2020, "reason": "racial-equity concerns; reported crime may not reflect actual risk"},
+    {"name": "Redfin", "year": 2020, "reason": "same; also rejected victimization-survey data"}
+  ],
+  "our_evidence": {
+    "source": "d3_modeling/results/metrics_test2025.csv and lottery_summary.json",
+    "test_year": 2025,
+    "naive_B0": {"mae_rate_per_1000": 5.36, "top10_hit_rate": 0.378, "spearman": 0.868},
+    "model_M2": {"mae_rate_per_1000": 2.96, "top10_hit_rate": 0.733, "spearman": 0.951},
+    "lottery": {"n_npa": 453, "n_recipes": 84, "ever_worst10": 121, "always_worst10": 6, "median_rank_range": 118}
+  },
+  "recipe_backtest": "results/app_recipe_backtest.json (app-style recipes, our models and the clearance decoy, scored 2024 -> 2025)"
+}
