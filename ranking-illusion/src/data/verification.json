@@ -1,0 +1,125 @@
+{
+ "generated_utc": "2026-12-01T00:24:26.708Z",
+ "checks": [
+  {
+   "name": "NPAs with >= 500 residents",
+   "ok": true,
+   "detail": "computed 453 vs file 453"
+  },
+  {
+   "name": "2025 reliable rate equals D3 target_rate for every NPA",
+   "ok": true,
+   "detail": "453/453"
+  },
+  {
+   "name": "2025 serious-violent rate equals violent target_rate for every NPA",
+   "ok": true,
+   "detail": "453/453"
+  },
+  {
+   "name": "Lottery recipe count",
+   "ok": true,
+   "detail": "computed 84 vs file 84"
+  },
+  {
+   "name": "Lottery recipes: levers, Spearman and top-10% overlap match recipes.csv",
+   "ok": true,
+   "detail": "max diff 2.2e-16 / 0"
+  },
+  {
+   "name": "Lottery per-NPA odds and best/median/worst rank match npa_lottery.csv",
+   "ok": true,
+   "detail": "453/453"
+  },
+  {
+   "name": "Lottery most-influential choice matches npa_lottery.csv",
+   "ok": true,
+   "detail": "453/453"
+  },
+  {
+   "name": "Lottery: NPAs ever in worst 10%",
+   "ok": true,
+   "detail": "computed 121 vs file 121"
+  },
+  {
+   "name": "Lottery: NPAs always in worst 10%",
+   "ok": true,
+   "detail": "computed 6 vs file 6"
+  },
+  {
+   "name": "Lottery: flip-flop NPAs",
+   "ok": true,
+   "detail": "computed 115 vs file 115"
+  },
+  {
+   "name": "Lottery: median rank range",
+   "ok": true,
+   "detail": "computed 118 vs file 118"
+  },
+  {
+   "name": "Lottery: min recipe Spearman vs 2025",
+   "ok": true,
+   "detail": "computed 0.7996 vs file 0.7995803976283709"
+  },
+  {
+   "name": "Lottery: max recipe Spearman vs 2025",
+   "ok": true,
+   "detail": "computed 0.9473 vs file 0.9472946840482255"
+  },
+  {
+   "name": "Backtest: every recipe/model/decoy metric recomputed from raw data matches app_recipe_backtest.json",
+   "ok": true,
+   "detail": "8 scores x 9 fields"
+  },
+  {
+   "name": "Backtest tie note (not an error)",
+   "ok": true,
+   "detail": "Pin map flagged_share_of_large_pop_npas: computed 0.205 vs file 0.212; one NPA differs because two NPAs tie at the 45th place"
+  },
+  {
+   "name": "Backtest answer key: share of large-pop NPAs in actual top tier",
+   "ok": true,
+   "detail": "computed 0.0464 vs file 0.046"
+  },
+  {
+   "name": "Backtest answer key: Sugar Creek West (138) actual reliable rank",
+   "ok": true,
+   "detail": "computed 8 vs file 8"
+  },
+  {
+   "name": "Backtest answer key: Myers Park (392) actual reliable rank",
+   "ok": true,
+   "detail": "computed 314 vs file 314"
+  },
+  {
+   "name": "Backtest: Sugar Creek West actual violent rank",
+   "ok": true,
+   "detail": "computed 2 vs file 2"
+  },
+  {
+   "name": "Backtest: Myers Park actual violent rank",
+   "ok": true,
+   "detail": "computed 325 vs file 325"
+  },
+  {
+   "name": "Decoy: NPAs scored",
+   "ok": true,
+   "detail": "computed 413 vs file 413"
+  },
+  {
+   "name": "Violent M2 2025 top-10% hit: metrics_test2025 vs backtest",
+   "ok": true,
+   "detail": "computed 0.8 vs file 0.8"
+  },
+  {
+   "name": "Violent M2 predicted rank, Sugar Creek West",
+   "ok": true,
+   "detail": "computed 2 vs file 2"
+  },
+  {
+   "name": "Violent M2 predicted rank, Myers Park",
+   "ok": true,
+   "detail": "computed 349 vs file 349"
+  }
+ ]
+}
