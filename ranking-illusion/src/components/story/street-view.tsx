@@ -59,7 +59,42 @@ export function startPointFor(npa: number): { point: StartPoint | null; designat
   return { point, designatedMissing: npa in DESIGNATED_START_POINTS };
 }
 
-const metres = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+/**
+ * The outdoor panorama for an NPA whose location lies inside the NPA's boundary, or null if there is none.
+ * Cached per NPA for the page's lifetime, so the random-matchup pre-check and the panel that then shows the
+ * same neighborhood share one lookup. Load/API failures reject and are not cached.
+ */
+const panoCache = new Map<number, Promise<google.maps.StreetViewPanoramaData | null>>();
+export const STREETVIEW_ENABLED = Boolean(KEY);
+export function findPanorama(npa: number): Promise<google.maps.StreetViewPanoramaData | null> {
+  let p = panoCache.get(npa);
+  if (!p) {
+    p = (async () => {
+      const { point } = startPointFor(npa);
+      if (!point) return null;
+      const lib = await loadStreetView();
+      if (authFailed) throw new Error("the Google Maps key was rejected");
+      const svc = new lib.StreetViewService();
+      const feature = FEATURE_BY_ID.get(npa);
+      for (const radius of RADII) {
+        try {
+          const { data } = await svc.getPanorama({
+            location: { lat: point.lat, lng: point.lng }, radius,
+            source: lib.StreetViewSource.OUTDOOR, preference: lib.StreetViewPreference.NEAREST,
+          });
+          const ll = data.location?.latLng;
+          if (data.location?.pano && ll && (!feature || geoContains(feature, [ll.lng(), ll.lat()]))) return data;
+        } catch { /* ZERO_RESULTS at this radius: widen the search */ }
+      }
+      return null;
+    })();
+    p.catch(() => panoCache.delete(npa));
+    panoCache.set(npa, p);
+  }
+  return p;
+}
+
+const metres =(a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
   const R = 6371000, t = Math.PI / 180;
   const dLat = (b.lat - a.lat) * t, dLng = (b.lng - a.lng) * t;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLng / 2) ** 2;
@@ -99,19 +134,7 @@ export function StreetView({
       try {
         const lib = await loadStreetView();
         if (authFailed) return onAuth();
-        const svc = new lib.StreetViewService();
-        const feature = FEATURE_BY_ID.get(npa);
-        let found: google.maps.StreetViewPanoramaData | null = null;
-        for (const radius of RADII) {
-          try {
-            const { data } = await svc.getPanorama({
-              location: { lat: point.lat, lng: point.lng }, radius,
-              source: lib.StreetViewSource.OUTDOOR, preference: lib.StreetViewPreference.NEAREST,
-            });
-            const ll = data.location?.latLng;
-            if (ll && (!feature || geoContains(feature, [ll.lng(), ll.lat()]))) { found = data; break; }
-          } catch { /* ZERO_RESULTS at this radius: widen the search */ }
-        }
+        const found = await findPanorama(npa);
         if (!alive) return;
         if (!found || !found.location?.pano || !found.location.latLng || !pano.current) { setStatus({ s: "outside" }); return; }
         new lib.StreetViewPanorama(pano.current, {
