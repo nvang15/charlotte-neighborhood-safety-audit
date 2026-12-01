@@ -1,0 +1,519 @@
+{
+  "info": {
+    "_postman_id": "e5bae3c5-3b28-4484-87fe-cc71f445e71a",
+    "name": "D5 - Charlotte NPA crime-rate API (live)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Assertions against the deployed Modal API and the Vercel frontend's /api/predict proxy. Run the whole collection with the Collection Runner."
+  },
+  "item": [
+    {
+      "name": "1. Service",
+      "item": [
+        {
+          "name": "GET / redirects to the docs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 307 redirect\", () => pm.response.to.have.status(307));",
+                  "pm.test(\"Redirects to /docs\", () => pm.expect(pm.response.headers.get(\"location\")).to.include(\"/docs\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Service reports ok\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));",
+                  "pm.test(\"Model is loaded\", () => pm.expect(pm.response.json().model_loaded).to.eql(true));",
+                  "pm.test(\"Model fingerprint matches the D4 artifact\", () => pm.expect(pm.response.json().model_sha256).to.eql(pm.collectionVariables.get(\"modelSha\")));",
+                  "pm.test(\"Responds within 15 s (allows a Modal cold start)\", () => pm.expect(pm.response.responseTime).to.be.below(15000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /pipeline-info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pipeline-info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pipeline-info"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Lists the 8 model inputs\", () => pm.expect(j.inputs).to.have.members([\"reliable\",\"property_other\",\"violent_other\",\"discretionary\",\"population\",\"jobs\",\"area_acres\",\"reliable_prev\"]));",
+                  "pm.test(\"Pipeline is features -> scale -> glm\", () => pm.expect(j.steps).to.eql([\"features\",\"scale\",\"glm\"]));",
+                  "pm.test(\"2025 is held out as the final test year\", () => pm.expect(j.training.final_test_target_year_reserved).to.eql(2025));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Predictions (valid input)",
+      "item": [
+        {
+          "name": "POST /predict - illustrative fixture",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reliable\": 180,\n  \"property_other\": 520,\n  \"violent_other\": 160,\n  \"discretionary\": 90,\n  \"population\": 9500,\n  \"jobs\": 4200,\n  \"area_acres\": 1300,\n  \"reliable_prev\": 160\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Prediction has every documented field\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.include.keys(\"predicted_rate_per_1000\", \"expected_count\", \"percentile_among_npas\", \"out_of_range_features\");",
+                  "  pm.expect(j.predicted_rate_per_1000).to.be.a(\"number\").and.to.be.at.least(0);",
+                  "  pm.expect(j.percentile_among_npas).to.be.within(0, 100);",
+                  "  pm.expect(j.out_of_range_features).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Matches the golden output 18.465 (+/- 0.001)\", () => pm.expect(pm.response.json().predicted_rate_per_1000).to.be.closeTo(18.465, 0.001));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /predict - Sugar Creek West (NPA 138) inputs",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reliable\": 46,\n  \"property_other\": 98,\n  \"violent_other\": 82,\n  \"discretionary\": 194,\n  \"population\": 779.0,\n  \"jobs\": 2343.0,\n  \"area_acres\": 5476.173905766734,\n  \"reliable_prev\": 44\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Prediction has every documented field\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.include.keys(\"predicted_rate_per_1000\", \"expected_count\", \"percentile_among_npas\", \"out_of_range_features\");",
+                  "  pm.expect(j.predicted_rate_per_1000).to.be.a(\"number\").and.to.be.at.least(0);",
+                  "  pm.expect(j.percentile_among_npas).to.be.within(0, 100);",
+                  "  pm.expect(j.out_of_range_features).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Matches the golden output 66.401 (+/- 0.001)\", () => pm.expect(pm.response.json().predicted_rate_per_1000).to.be.closeTo(66.401, 0.001));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /npas - list of neighborhoods",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/npas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "npas"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Feature year is 2025\", () => pm.expect(j.feature_year).to.eql(2025));",
+                  "pm.test(\"Covers 400+ neighborhoods, including 138 and 392\", () => { pm.expect(j.npas.length).to.be.above(400); pm.expect(j.npas).to.include.members([138, 392]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /npas/138/outlook",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/npas/138/outlook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "npas",
+                "138",
+                "outlook"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Prediction has every documented field\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.include.keys(\"predicted_rate_per_1000\", \"expected_count\", \"percentile_among_npas\", \"out_of_range_features\");",
+                  "  pm.expect(j.predicted_rate_per_1000).to.be.a(\"number\").and.to.be.at.least(0);",
+                  "  pm.expect(j.percentile_among_npas).to.be.within(0, 100);",
+                  "  pm.expect(j.out_of_range_features).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Agrees with POST /predict on the same inputs (66.401)\", () => pm.expect(pm.response.json().predicted_rate_per_1000).to.be.closeTo(66.401, 0.001));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Error handling",
+      "item": [
+        {
+          "name": "POST /predict - population below 500 -> 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reliable\": 180,\n  \"property_other\": 520,\n  \"violent_other\": 160,\n  \"discretionary\": 90,\n  \"population\": 100,\n  \"jobs\": 4200,\n  \"area_acres\": 1300,\n  \"reliable_prev\": 160\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Error points at the population field\", () => pm.expect(pm.response.json().detail[0].loc).to.include(\"population\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /predict - missing field -> 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reliable\": 180,\n  \"property_other\": 520,\n  \"violent_other\": 160,\n  \"discretionary\": 90,\n  \"population\": 9500,\n  \"jobs\": 4200,\n  \"area_acres\": 1300\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Error names the missing field\", () => pm.expect(JSON.stringify(pm.response.json().detail)).to.include(\"reliable_prev\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /predict - negative count -> 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reliable\": -5,\n  \"property_other\": 520,\n  \"violent_other\": 160,\n  \"discretionary\": 90,\n  \"population\": 9500,\n  \"jobs\": 4200,\n  \"area_acres\": 1300,\n  \"reliable_prev\": 160\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Error points at the reliable field\", () => pm.expect(JSON.stringify(pm.response.json().detail)).to.include(\"reliable\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /npas/99999/outlook - unknown NPA -> 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/npas/99999/outlook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "npas",
+                "99999",
+                "outlook"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Says the NPA is unknown\", () => pm.expect(pm.response.json().detail).to.include(\"Unknown NPA\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Deployed frontend -> live API",
+      "item": [
+        {
+          "name": "POST Vercel /api/predict (proxy to Modal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{frontendUrl}}/api/predict",
+              "host": [
+                "{{frontendUrl}}"
+              ],
+              "path": [
+                "api",
+                "predict"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reliable\": 180,\n  \"property_other\": 520,\n  \"violent_other\": 160,\n  \"discretionary\": 90,\n  \"population\": 9500,\n  \"jobs\": 4200,\n  \"area_acres\": 1300,\n  \"reliable_prev\": 160\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Prediction has every documented field\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.include.keys(\"predicted_rate_per_1000\", \"expected_count\", \"percentile_among_npas\", \"out_of_range_features\");",
+                  "  pm.expect(j.predicted_rate_per_1000).to.be.a(\"number\").and.to.be.at.least(0);",
+                  "  pm.expect(j.percentile_among_npas).to.be.within(0, 100);",
+                  "  pm.expect(j.out_of_range_features).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Answer came from the live Modal API\", () => { pm.expect(pm.response.json().source).to.eql(\"live\"); pm.expect(pm.response.json().api).to.eql(pm.collectionVariables.get(\"baseUrl\")); });",
+                  "pm.test(\"Same answer as calling Modal directly (18.465)\", () => pm.expect(pm.response.json().predicted_rate_per_1000).to.be.closeTo(18.465, 0.001));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run"
+    },
+    {
+      "key": "frontendUrl",
+      "value": "https://rated-for-whom.vercel.app"
+    },
+    {
+      "key": "modelSha",
+      "value": "cb1d83b80de3"
+    }
+  ]
+}

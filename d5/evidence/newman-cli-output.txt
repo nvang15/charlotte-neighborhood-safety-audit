@@ -1,0 +1,98 @@
+newman
+
+D5 - Charlotte NPA crime-rate API (live)
+
+❏ 1. Service
+↳ GET / redirects to the docs
+  GET https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/ [307 Temporary Redirect, 218B, 141ms]
+  ✓  Status is 307 redirect
+  ✓  Redirects to /docs
+
+↳ GET /health
+  GET https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/health [200 OK, 306B, 53ms]
+  ✓  Status is 200
+  ✓  Service reports ok
+  ✓  Model is loaded
+  ✓  Model fingerprint matches the D4 artifact
+  ✓  Responds within 15 s (allows a Modal cold start)
+
+↳ GET /pipeline-info
+  GET https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/pipeline-info [200 OK, 1.9kB, 52ms]
+  ✓  Status is 200
+  ✓  Lists the 8 model inputs
+  ✓  Pipeline is features -> scale -> glm
+  ✓  2025 is held out as the final test year
+
+❏ 2. Predictions (valid input)
+↳ POST /predict - illustrative fixture
+  POST https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/predict [200 OK, 376B, 73ms]
+  ✓  Status is 200
+  ✓  Prediction has every documented field
+  ✓  Matches the golden output 18.465 (+/- 0.001)
+
+↳ POST /predict - Sugar Creek West (NPA 138) inputs
+  POST https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/predict [200 OK, 362B, 75ms]
+  ✓  Status is 200
+  ✓  Prediction has every documented field
+  ✓  Matches the golden output 66.401 (+/- 0.001)
+
+↳ GET /npas - list of neighborhoods
+  GET https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/npas [200 OK, 1.96kB, 50ms]
+  ✓  Status is 200
+  ✓  Feature year is 2025
+  ✓  Covers 400+ neighborhoods, including 138 and 392
+
+↳ GET /npas/138/outlook
+  GET https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/npas/138/outlook [200 OK, 362B, 120ms]
+  ✓  Status is 200
+  ✓  Prediction has every documented field
+  ✓  Agrees with POST /predict on the same inputs (66.401)
+
+❏ 3. Error handling
+↳ POST /predict - population below 500 -> 422
+  POST https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/predict [422 Unprocessable Entity, 391B, 60ms]
+  ✓  Status is 422
+  ✓  Error points at the population field
+
+↳ POST /predict - missing field -> 422
+  POST https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/predict [422 Unprocessable Entity, 455B, 63ms]
+  ✓  Status is 422
+  ✓  Error names the missing field
+
+↳ POST /predict - negative count -> 422
+  POST https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/predict [422 Unprocessable Entity, 382B, 57ms]
+  ✓  Status is 422
+  ✓  Error points at the reliable field
+
+↳ GET /npas/99999/outlook - unknown NPA -> 404
+  GET https://jconrad8--charlotte-npa-crime-rate-api-serve.us-east.modal.run/npas/99999/outlook [404 Not Found, 255B, 56ms]
+  ✓  Status is 404
+  ✓  Says the NPA is unknown
+
+❏ 4. Deployed frontend -> live API
+↳ POST Vercel /api/predict (proxy to Modal)
+  POST https://rated-for-whom.vercel.app/api/predict [200 OK, 639B, 195ms]
+  ✓  Status is 200
+  ✓  Prediction has every documented field
+  ✓  Answer came from the live Modal API
+  ✓  Same answer as calling Modal directly (18.465)
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                12 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                12 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                35 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 1213ms                                      │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 4.74kB (approx)                            │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 82ms [min: 50ms, max: 195ms, s.d.: 43ms] │
+└─────────────────────────────────────────────────────────────────┘
